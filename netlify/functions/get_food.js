@@ -25,12 +25,19 @@ export async function handler(event, context) {
             };
         }
 
-    const GOOGLE_API_KEY = process.env.GOOGLE_API_KEY;
-    const url = `https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=${lat},${lng}&radius=3000&type=restaurant&key=${GOOGLE_API_KEY}`;
+    const GOOGLE_PLACE_API_KEY = process.env.GOOGLE_PLACE_API_KEY;
+    const url = `https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=${lat},${lng}&radius=3000&type=restaurant&key=${GOOGLE_PLACE_API_KEY}`;
 
     const response = await fetch(url);
     const data = await response.json();
-
+        if (data.status !== "OK") {
+          console.error("Places API error:", data.status, data.error_message);
+          return {
+            statusCode: 502,
+            headers: corsHeaders,
+            body: JSON.stringify({ message: `Places API error: ${data.status}` }),
+          };
+        }
         if (!data.results || data.results.length === 0) {
             return {
                 statusCode: 200,

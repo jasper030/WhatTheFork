@@ -1,52 +1,131 @@
-body { 
-    margin: 0; 
-    padding: 0; 
-    background: #f7f7fa;
-    font-family: 'Segoe UI', Arial, sans-serif;
+body {
+  margin: 0;
+  padding: 0;
+  background: #f7f7fa;
+  font-family: "Segoe UI", Arial, sans-serif;
 }
 
 h1 {
-    text-align: center;
-    margin-top: 30px;
-    color: #333;
+  text-align: center;
+  margin-top: 30px;
+  color: #333;
 }
 
 #button-area {
-    text-align: center;
-    margin: 20px 0;
+  text-align: center;
+  margin: 20px 0;
 }
 
 #getFood {
-    padding: 10px 24px;
-    font-size: 1.1em;
-    background: #ffb347;
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
-    transition: background 0.2s;
+  padding: 10px 24px;
+  font-size: 1.1em;
+  background: #ffb347;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  transition: background 0.2s;
 }
 
 #getFood:hover {
-    background: #ff9800;
+  background: #ff9800;
 }
 
 #map {
-    width: 70vw;
-    height: 70vh;
-    margin: 0 auto;
-    border: 2px solid #e0e0e0;
-    border-radius: 18px;
-    box-shadow: 0 4px 24px rgba(0,0,0,0.10);
-    background: #fff;
+  width: 70vw;
+  height: 70vh;
+  margin: 0 auto;
+  border: 2px solid #e0e0e0;
+  border-radius: 18px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.1);
+  background: #fff;
 }
 
-#result {
-    padding: 10px;
-    width: 600px;
-    margin: 20px auto;
-    background: #fff;
-    border-radius: 12px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-    text-align: center;
+.store-info {
+  min-width: 220px;
+  max-width: 280px;
+  color: #222;
+  line-height: 1.4;
+}
+
+.store-info__title {
+  margin: 0 0 8px;
+  font-size: 1.05rem;
+}
+
+.store-info__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  font-size: 0.85rem;
+}
+
+.store-info__rating {
+  font-weight: 600;
+}
+
+.store-info__price {
+  color: #555;
+  font-weight: 600;
+}
+
+.store-info__status {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.store-info__status--open {
+  background: #e6f4ea;
+  color: #137333;
+}
+
+.store-info__status--closed {
+  background: #fce8e6;
+  color: #c5221f;
+}
+
+.store-info__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.store-info__tag {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f1f3f4;
+  color: #444;
+  font-size: 0.75rem;
+}
+
+.store-info__text {
+  margin: 4px 0;
+  font-size: 0.85rem;
+  color: #444;
+}
+
+.store-info__distance {
+  color: #666;
+}
+
+.store-info__link {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: #1a73e8;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+
+.store-info__link:hover {
+  background: #1558b0;
 }

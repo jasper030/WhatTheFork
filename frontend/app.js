@@ -1,107 +1,230 @@
 import { setOptions, importLibrary } from "@googlemaps/js-api-loader";
 
+const PRICE_LABELS = ["Free", "$", "$$", "$$$", "$$$$"];
+
 function getCurrentLocation() {
-    return new Promise((resolve, reject) => {
-        navigator.geolocation.getCurrentPosition((position) => {
-            resolve({
-                lat: position.coords.latitude,
-                lng: position.coords.longitude
-            });
-        },
-        (error) => reject(error)
-        );
+  return new Promise((resolve, reject) => {
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        resolve({
+          lat: position.coords.latitude,
+          lng: position.coords.longitude,
+        });
+      },
+      (error) => reject(error),
+    );
+  });
+}
+
+function calculateDistanceMeters(from, to) {
+  const earthRadiusMeters = 6371000;
+  const toRadians = (degrees) => (degrees * Math.PI) / 180;
+  const deltaLat = toRadians(to.lat - from.lat);
+  const deltaLng = toRadians(to.lng - from.lng);
+  const a =
+    Math.sin(deltaLat / 2) ** 2 +
+    Math.cos(toRadians(from.lat)) *
+      Math.cos(toRadians(to.lat)) *
+      Math.sin(deltaLng / 2) ** 2;
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return earthRadiusMeters * c;
+}
+
+function formatDistance(meters) {
+  if (meters < 1000) {
+    return `${Math.round(meters)} m away`;
+  }
+  return `${(meters / 1000).toFixed(1)} km away`;
+}
+
+function formatPriceLevel(priceLevel) {
+  if (typeof priceLevel !== "number" || !PRICE_LABELS[priceLevel]) {
+    return null;
+  }
+  return PRICE_LABELS[priceLevel];
+}
+
+function createBadge(text, className) {
+  const badge = document.createElement("span");
+  badge.className = className;
+  badge.textContent = text;
+  return badge;
+}
+
+function isValidPlaceData(data) {
+  return (
+    data &&
+    typeof data === "object" &&
+    typeof data.name === "string" &&
+    typeof data.address === "string" &&
+    data.location &&
+    typeof data.location.lat === "number" &&
+    typeof data.location.lng === "number"
+  );
+}
+
+function buildStoreInfoContent(data, userLocation) {
+  const container = document.createElement("div");
+  container.className = "store-info";
+
+  const title = document.createElement("h3");
+  title.className = "store-info__title";
+  title.textContent = data.name;
+  container.appendChild(title);
+
+  const meta = document.createElement("div");
+  meta.className = "store-info__meta";
+
+  if (typeof data.rating === "number") {
+    const ratingText =
+      typeof data.userRatingsTotal === "number" && data.userRatingsTotal > 0
+        ? `⭐ ${data.rating.toFixed(1)} (${data.userRatingsTotal})`
+        : `⭐ ${data.rating.toFixed(1)}`;
+    meta.appendChild(createBadge(ratingText, "store-info__rating"));
+  } else {
+    meta.appendChild(createBadge("No rating", "store-info__rating"));
+  }
+
+  const priceLabel = formatPriceLevel(data.priceLevel);
+  if (priceLabel) {
+    meta.appendChild(createBadge(priceLabel, "store-info__price"));
+  }
+
+  if (typeof data.openNow === "boolean") {
+    const statusText = data.openNow ? "Open now" : "Closed";
+    const statusClass = data.openNow
+      ? "store-info__status store-info__status--open"
+      : "store-info__status store-info__status--closed";
+    meta.appendChild(createBadge(statusText, statusClass));
+  }
+
+  container.appendChild(meta);
+
+  if (Array.isArray(data.types) && data.types.length > 0) {
+    const tags = document.createElement("div");
+    tags.className = "store-info__tags";
+    data.types.forEach((tag) => {
+      tags.appendChild(createBadge(tag, "store-info__tag"));
     });
-}; 
+    container.appendChild(tags);
+  }
+
+  if (data.address) {
+    const address = document.createElement("p");
+    address.className = "store-info__text";
+    address.textContent = data.address;
+    container.appendChild(address);
+  }
+
+  const distance = document.createElement("p");
+  distance.className = "store-info__text store-info__distance";
+  distance.textContent = formatDistance(
+    calculateDistanceMeters(userLocation, data.location),
+  );
+  container.appendChild(distance);
+
+  if (
+    typeof data.googleMapsUrl === "string" &&
+    data.googleMapsUrl.startsWith("https://www.google.com/maps/")
+  ) {
+    const mapsLink = document.createElement("a");
+    mapsLink.className = "store-info__link";
+    mapsLink.href = data.googleMapsUrl;
+    mapsLink.target = "_blank";
+    mapsLink.rel = "noopener noreferrer";
+    mapsLink.textContent = "Open in Google Maps";
+    container.appendChild(mapsLink);
+  }
+
+  return container;
+}
 
 async function main() {
-    const MAP_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
-    setOptions({key: MAP_KEY});
+  const mapKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
+  setOptions({ key: mapKey });
 
-    const { Map, InfoWindow } = await importLibrary("maps");
-    const { AdvancedMarkerElement } = await importLibrary("marker");
+  const { Map, InfoWindow } = await importLibrary("maps");
+  const { AdvancedMarkerElement } = await importLibrary("marker");
 
-    let currentLocation;
-    try {
-        currentLocation = await getCurrentLocation();
-    } catch (err) {
-        alert(`Could not get your location: ${err.message}`);
-        return;
-    }
+  let currentLocation;
+  try {
+    currentLocation = await getCurrentLocation();
+  } catch (err) {
+    alert(`Could not get your location: ${err.message}`);
+    return;
+  }
 
-    // Create map element
-    const mapEl = document.getElementById("map");
-    const mapOptions = {
-        center: currentLocation,
-        zoom: 14,
-        mapId: "STORE_MAP",
-    };
+  const mapEl = document.getElementById("map");
+  const map = new Map(mapEl, {
+    center: currentLocation,
+    zoom: 14,
+    mapId: "STORE_MAP",
+  });
 
-    const map = new Map(mapEl, mapOptions);
+  // Show user position
+  new AdvancedMarkerElement({
+    map,
+    position: currentLocation,
+    title: "You",
+  });
 
-    // Show user position
-    new AdvancedMarkerElement({
-        map: map,
-        position: currentLocation,
-        title: "You",
+  let storeMarker = null;
+  let storeInfo = null;
+
+  document.getElementById("getFood").addEventListener("click", () => {
+    const apiUrl = import.meta.env.VITE_API_URL || "/.netlify/functions/";
+    const params = new URLSearchParams({
+      lat: String(currentLocation.lat),
+      lng: String(currentLocation.lng),
     });
 
-    let storeMarker = null;
-    let storeInfo = null;
-    // Button function
-    document.getElementById("getFood").addEventListener("click", () => {
-        const apiUrl = import.meta.env.VITE_API_URL || '/.netlify/functions/';
-        fetch(`${apiUrl}get_food?lat=${currentLocation.lat}&lng=${currentLocation.lng}`)
-        .then(res => res.json())
-        .then(data => {
-            // Check for valid restaurant data
-            if (
-                data &&
-                typeof data === "object" &&
-                typeof data.name === "string" &&
-                typeof data.address === "string" &&
-                data.location &&
-                typeof data.location.lat === "number" &&
-                typeof data.location.lng === "number"
-            ) {
-                if (storeInfo !== null) {
-                    storeInfo.close();
-                }
-                if (storeMarker !== null) {
-                    storeMarker.map = null; // Remove the marker from the map
-                }
-                storeMarker = new AdvancedMarkerElement({
-                        map: map,
-                        position: {
-                            lat: data.location.lat, 
-                            lng: data.location.lng,
-                        },
-                });
-                storeInfo = new InfoWindow({
-                    content: `<h3>${data.name}</h3>
-                              <p>${data.address}</p>
-                              <p>⭐ ${data.rating}</p>`,
-                    headerContent: `Store information`,
-                });
-                
-                storeInfo.open({
-                    anchor: storeMarker,
-                    map: map,
-                });
-                
-            } else if (
-                data &&
-                typeof data === "object" &&
-                typeof data.message === "string"
-            ) {
-                alert(data.message); // Show the message from the API
-            } else {
-                alert("No valid restaurant data found.");
-            }
-        })
-        .catch(error => {
-            alert(`Error: ${error.message}`);
-        });
-    });
-};
+    fetch(`${apiUrl}get_food?${params.toString()}`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (isValidPlaceData(data)) {
+          if (storeInfo !== null) {
+            storeInfo.close();
+          }
+          if (storeMarker !== null) {
+            storeMarker.map = null;
+          }
+
+          const position = {
+            lat: data.location.lat,
+            lng: data.location.lng,
+          };
+
+          storeMarker = new AdvancedMarkerElement({
+            map,
+            position,
+            title: data.name,
+          });
+
+          map.panTo(position);
+
+          storeInfo = new InfoWindow({
+            content: buildStoreInfoContent(data, currentLocation),
+            headerContent: "Store information",
+          });
+
+          storeInfo.open({
+            anchor: storeMarker,
+            map,
+          });
+        } else if (
+          data &&
+          typeof data === "object" &&
+          typeof data.message === "string"
+        ) {
+          alert(data.message);
+        } else {
+          alert("No valid restaurant data found.");
+        }
+      })
+      .catch((error) => {
+        alert(`Error: ${error.message}`);
+      });
+  });
+}
 
 main();

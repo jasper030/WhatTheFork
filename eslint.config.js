@@ -1,6 +1,7 @@
 import { defineConfig } from "eslint/config";
 import js from "@eslint/js";
 import globals from "globals";
+import prettierConfig from "eslint-config-prettier";
 
 export default defineConfig([
   // JavaScript 基本規則
@@ -47,12 +48,9 @@ export default defineConfig([
 
   // 忽略目錄
   {
-    ignores: [
-      "node_modules/",
-      "dist/",
-      "build/",
-      "coverage/",
-      ".netlify/",
-    ],
+    ignores: ["node_modules/", "dist/", "build/", "coverage/", ".netlify/"],
   },
+
+  // Disable ESLint rules that conflict with Prettier formatting
+  prettierConfig,
 ]);

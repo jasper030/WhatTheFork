@@ -80,13 +80,3 @@ npm run dev
 | `npm run format`       | Format files with Prettier               |
 | `npm run format:check` | Check formatting without modifying files |
 | `npm run check`        | Run both ESLint and Prettier checks      |
-
-## Deployment
-
-Deployed on Netlify via [netlify.toml](netlify.toml):
-
-- **Build command**: `npm run build`
-- **Publish directory**: `dist`
-- **Functions directory**: `netlify/functions`
-
-Configure `VITE_GOOGLE_MAPS_API_KEY` and `GOOGLE_PLACE_API_KEY` in the Netlify site environment variables.

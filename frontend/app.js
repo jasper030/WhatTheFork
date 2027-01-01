@@ -18,13 +18,14 @@ async function main() {
     setOptions({key: MAP_KEY});
 
     const { Map, InfoWindow } = await importLibrary("maps");
-    const { AdvancedMarkerElement, PinElement } = await importLibrary("marker");
+    const { AdvancedMarkerElement } = await importLibrary("marker");
 
     let currentLocation;
     try {
         currentLocation = await getCurrentLocation();
     } catch (err) {
-        alert(`Could not get your location.`);
+        alert(`Could not get your location: ${err.message}`);
+        return;
     }
 
     // Create map element
@@ -38,13 +39,14 @@ async function main() {
     const map = new Map(mapEl, mapOptions);
 
     // Show user position
-    const userMarker = new AdvancedMarkerElement({
+    new AdvancedMarkerElement({
         map: map,
         position: currentLocation,
         title: "You",
     });
 
     let storeMarker = null;
+    let storeInfo = null;
     // Button function
     document.getElementById("getFood").addEventListener("click", () => {
         const apiUrl = import.meta.env.VITE_API_URL || '/.netlify/functions/';
@@ -61,6 +63,9 @@ async function main() {
                 typeof data.location.lat === "number" &&
                 typeof data.location.lng === "number"
             ) {
+                if (storeInfo !== null) {
+                    storeInfo.close();
+                }
                 if (storeMarker !== null) {
                     storeMarker.map = null; // Remove the marker from the map
                 }
@@ -71,7 +76,7 @@ async function main() {
                             lng: data.location.lng,
                         },
                 });
-                let storeInfo = new InfoWindow({
+                storeInfo = new InfoWindow({
                     content: `<h3>${data.name}</h3>
                               <p>${data.address}</p>
                               <p>⭐ ${data.rating}</p>`,

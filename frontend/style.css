@@ -1,52 +1,514 @@
-body { 
-    margin: 0; 
-    padding: 0; 
-    background: #f7f7fa;
-    font-family: 'Segoe UI', Arial, sans-serif;
+/* Japanese minimalist 3-color palette */
+:root {
+  --color-washi: #f7f5f0; /* Primary background (warm paper white) */
+  --color-sumi: #232320; /* Primary ink (warm charcoal) */
+  --color-accent: #b84a39; /* Single accent (muted vermilion / hanko) */
+
+  --border-subtle: rgba(35, 35, 32, 0.14);
+  --border-strong: rgba(35, 35, 32, 0.32);
+  --ink-muted: rgba(35, 35, 32, 0.62);
+  --washi-soft: rgba(35, 35, 32, 0.04);
 }
 
-h1 {
-    text-align: center;
-    margin-top: 30px;
-    color: #333;
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
-#button-area {
-    text-align: center;
-    margin: 20px 0;
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--color-washi);
+  color: var(--color-sumi);
+  font-family:
+    "Hiragino Kaku Gothic ProN", "Noto Sans TC", "Helvetica Neue", Arial,
+    sans-serif;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
 }
 
-#getFood {
-    padding: 10px 24px;
-    font-size: 1.1em;
-    background: #ffb347;
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
-    transition: background 0.2s;
+.page {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 64px 32px 72px;
 }
 
-#getFood:hover {
-    background: #ff9800;
+/* Header */
+.header {
+  text-align: center;
+  margin-bottom: 44px;
+}
+
+.header__mark {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-bottom: 18px;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+.header__title {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  color: var(--color-sumi);
+}
+
+.header__subtitle {
+  margin: 10px 0 0;
+  font-size: 0.92rem;
+  font-weight: 300;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+}
+
+/* Controls & Cuisine Selection */
+.controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  margin-bottom: 36px;
+}
+
+.cuisine-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  max-width: 760px;
+}
+
+.cuisine-chip {
+  padding: 7px 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-sumi);
+  font-family: inherit;
+  font-size: 0.84rem;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.cuisine-chip:hover {
+  border-color: var(--border-strong);
+  background: var(--washi-soft);
+}
+
+.cuisine-chip--active,
+.cuisine-chip--active:hover {
+  border-color: var(--color-sumi);
+  background: var(--color-sumi);
+  color: var(--color-washi);
+}
+
+.action-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  width: 100%;
+  max-width: 560px;
+}
+
+.toggle-chip {
+  flex-shrink: 0;
+  padding: 9px 14px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: inherit;
+  font-size: 0.82rem;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.toggle-chip:hover {
+  border-color: var(--border-strong);
+  color: var(--color-sumi);
+}
+
+.toggle-chip--active,
+.toggle-chip--active:hover {
+  border-color: var(--color-sumi);
+  background: var(--color-sumi);
+  color: var(--color-washi);
+}
+
+.keyword-input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 4px;
+  border: none;
+  border-bottom: 1px solid var(--border-strong);
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-sumi);
+  font-family: inherit;
+  font-size: 0.92rem;
+  letter-spacing: 0.02em;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.keyword-input::placeholder {
+  color: var(--ink-muted);
+}
+
+.keyword-input:focus {
+  border-bottom-color: var(--color-accent);
+}
+
+.primary-button {
+  flex-shrink: 0;
+  padding: 11px 28px;
+  border: 1px solid var(--color-accent);
+  border-radius: 2px;
+  background: var(--color-accent);
+  color: var(--color-washi);
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition:
+    opacity 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.primary-button:hover:not(:disabled) {
+  background: transparent;
+  color: var(--color-accent);
+}
+
+.primary-button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.status-message {
+  min-height: 1.4em;
+  margin: -10px 0 0;
+  font-size: 0.84rem;
+  letter-spacing: 0.02em;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.status-message--error {
+  color: var(--color-accent);
+}
+
+/* Map Frame */
+.map-section {
+  width: 100%;
+}
+
+/* User Location Marker (matches 3-color minimalist palette) */
+.user-marker {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  transform: translateY(50%);
+}
+
+.user-marker__label {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--color-sumi);
+  color: var(--color-washi);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(35, 35, 32, 0.2);
+}
+
+.user-marker__label::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: var(--color-sumi);
+}
+
+.user-marker__pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgba(184, 74, 57, 0.28);
+  animation: user-marker-pulse 2.2s ease-out infinite;
+}
+
+.user-marker__ring {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(184, 74, 57, 0.16);
+}
+
+.user-marker__dot {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  border: 2.5px solid var(--color-washi);
+  border-radius: 50%;
+  background: var(--color-accent);
+  box-shadow: 0 1px 6px rgba(35, 35, 32, 0.3);
+}
+
+@keyframes user-marker-pulse {
+  0% {
+    transform: scale(0.65);
+    opacity: 0.9;
+  }
+
+  70%,
+  100% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .user-marker__pulse {
+    animation: none;
+    opacity: 0.35;
+  }
+
+  .store-marker {
+    animation: none;
+  }
+}
+
+/* Restaurant Marker (distinct from user marker, same 3-color palette) */
+.store-marker {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: store-marker-drop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.store-marker__label {
+  position: relative;
+  max-width: 160px;
+  margin-bottom: 8px;
+  padding: 3px 10px;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--color-washi);
+  color: var(--color-sumi);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(35, 35, 32, 0.14);
+}
+
+.store-marker__pin {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--color-washi);
+  border-radius: 50% 50% 50% 0;
+  background: var(--color-sumi);
+  box-shadow: 0 2px 8px rgba(35, 35, 32, 0.28);
+  transform: rotate(-45deg);
+}
+
+.store-marker__pin::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  transform: translate(-50%, -50%);
+}
+
+@keyframes store-marker-drop {
+  0% {
+    transform: translateY(-10px);
+    opacity: 0;
+  }
+
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
 }
 
 #map {
-    width: 70vw;
-    height: 70vh;
-    margin: 0 auto;
-    border: 2px solid #e0e0e0;
-    border-radius: 18px;
-    box-shadow: 0 4px 24px rgba(0,0,0,0.10);
-    background: #fff;
+  width: 100%;
+  height: 58vh;
+  min-height: 360px;
+  max-height: 560px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 2px;
+  background: var(--color-washi);
 }
 
-#result {
-    padding: 10px;
-    width: 600px;
-    margin: 20px auto;
-    background: #fff;
-    border-radius: 12px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-    text-align: center;
+/* InfoWindow Content (strictly 3-color palette) */
+.store-info {
+  min-width: 220px;
+  max-width: 280px;
+  padding: 4px 2px 2px;
+  color: var(--color-sumi);
+  font-family:
+    "Hiragino Kaku Gothic ProN", "Noto Sans TC", "Helvetica Neue", Arial,
+    sans-serif;
+  line-height: 1.5;
+}
+
+.store-info__title {
+  margin: 0 0 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--color-sumi);
+}
+
+.store-info__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 0.82rem;
+}
+
+.store-info__rating {
+  font-weight: 500;
+  color: var(--color-sumi);
+}
+
+.store-info__price {
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+
+.store-info__status {
+  padding: 1px 8px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  font-size: 0.74rem;
+  letter-spacing: 0.03em;
+}
+
+.store-info__status--open {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.store-info__status--closed {
+  border-color: var(--border-subtle);
+  color: var(--ink-muted);
+}
+
+.store-info__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.store-info__tag {
+  padding: 1px 8px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 2px;
+  color: var(--ink-muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+}
+
+.store-info__text {
+  margin: 4px 0;
+  font-size: 0.82rem;
+  color: var(--color-sumi);
+}
+
+.store-info__distance {
+  color: var(--ink-muted);
+}
+
+.store-info__link {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 7px 14px;
+  border: 1px solid var(--color-sumi);
+  border-radius: 2px;
+  background: var(--color-sumi);
+  color: var(--color-washi);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-decoration: none;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.store-info__link:hover {
+  background: transparent;
+  color: var(--color-sumi);
+}
+
+@media (max-width: 640px) {
+  .page {
+    padding: 40px 20px 56px;
+  }
+
+  .header {
+    margin-bottom: 32px;
+  }
+
+  .header__title {
+    font-size: 1.6rem;
+  }
+
+  .action-row {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .keyword-input,
+  .toggle-chip,
+  .primary-button {
+    width: 100%;
+  }
+
+  #map {
+    height: 50vh;
+    min-height: 300px;
+  }
 }

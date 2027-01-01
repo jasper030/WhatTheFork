@@ -11,6 +11,10 @@ const IGNORED_PLACE_TYPES = new Set([
   "restaurant",
 ]);
 
+const BAYESIAN_PRIOR_RATING = 3.8;
+const BAYESIAN_MIN_REVIEWS = 30;
+const MAX_EXCLUDED_IDS = 20;
+
 function formatPlaceTypes(types = []) {
   return types
     .filter((type) => !IGNORED_PLACE_TYPES.has(type))
@@ -60,6 +64,83 @@ function formatPlaceResponse(place) {
   };
 }
 
+function calculateDistanceKm(from, to) {
+  const earthRadiusKm = 6371;
+  const toRadians = (degrees) => (degrees * Math.PI) / 180;
+  const deltaLat = toRadians(to.lat - from.lat);
+  const deltaLng = toRadians(to.lng - from.lng);
+  const a =
+    Math.sin(deltaLat / 2) ** 2 +
+    Math.cos(toRadians(from.lat)) *
+      Math.cos(toRadians(to.lat)) *
+      Math.sin(deltaLng / 2) ** 2;
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return earthRadiusKm * c;
+}
+
+function parseExcludedPlaceIds(rawExclude) {
+  if (typeof rawExclude !== "string" || !rawExclude.trim()) {
+    return new Set();
+  }
+
+  return new Set(
+    rawExclude
+      .split(",")
+      .map((id) => id.trim())
+      .filter(Boolean)
+      .slice(0, MAX_EXCLUDED_IDS),
+  );
+}
+
+function computePlaceWeight(place, userLocation) {
+  const rating =
+    typeof place.rating === "number" ? place.rating : BAYESIAN_PRIOR_RATING;
+  const reviewCount =
+    typeof place.user_ratings_total === "number" ? place.user_ratings_total : 0;
+
+  // Bayesian average prevents a 5.0 with 2 reviews from dominating well-reviewed spots
+  const adjustedRating =
+    (reviewCount / (reviewCount + BAYESIAN_MIN_REVIEWS)) * rating +
+    (BAYESIAN_MIN_REVIEWS / (reviewCount + BAYESIAN_MIN_REVIEWS)) *
+      BAYESIAN_PRIOR_RATING;
+  const ratingWeight = (adjustedRating / 3.5) ** 3;
+
+  const placeLocation = place.geometry?.location;
+  const distanceKm =
+    placeLocation &&
+    typeof placeLocation.lat === "number" &&
+    typeof placeLocation.lng === "number"
+      ? calculateDistanceKm(userLocation, placeLocation)
+      : 1.5;
+  const distanceWeight = 1 / (1 + distanceKm / 2);
+
+  let openWeight = 1;
+  if (place.opening_hours?.open_now === true) {
+    openWeight = 1.25;
+  } else if (place.opening_hours?.open_now === false) {
+    openWeight = 0.35;
+  }
+
+  return Math.max(0.05, ratingWeight * distanceWeight * openWeight);
+}
+
+function pickWeightedPlace(places, userLocation) {
+  const weights = places.map((place) =>
+    computePlaceWeight(place, userLocation),
+  );
+  const totalWeight = weights.reduce((sum, weight) => sum + weight, 0);
+  let threshold = Math.random() * totalWeight;
+
+  for (let i = 0; i < places.length; i += 1) {
+    threshold -= weights[i];
+    if (threshold <= 0) {
+      return places[i];
+    }
+  }
+
+  return places[places.length - 1];
+}
+
 export async function handler(event) {
   // Handle preflight OPTIONS request
   if (event.httpMethod === "OPTIONS") {
@@ -79,17 +160,29 @@ export async function handler(event) {
   }
 
   try {
-    const { lat, lng, keyword: rawKeyword } = event.queryStringParameters || {};
-    if (!lat || !lng) {
+    const {
+      lat: rawLat,
+      lng: rawLng,
+      keyword: rawKeyword,
+      exclude: rawExclude,
+      openNow: rawOpenNow,
+    } = event.queryStringParameters || {};
+
+    const lat = Number.parseFloat(rawLat);
+    const lng = Number.parseFloat(rawLng);
+
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
       return {
         statusCode: 400,
         headers: CORS_HEADERS,
-        body: JSON.stringify({ error: "Missing lat/lng" }),
+        body: JSON.stringify({ error: "Missing or invalid lat/lng" }),
       };
     }
 
     const keyword =
       typeof rawKeyword === "string" ? rawKeyword.trim().slice(0, 60) : "";
+    const openNowOnly = rawOpenNow === "true";
+    const excludedPlaceIds = parseExcludedPlaceIds(rawExclude);
 
     const searchParams = new URLSearchParams({
       location: `${lat},${lng}`,
@@ -102,6 +195,10 @@ export async function handler(event) {
       searchParams.set("keyword", keyword);
     }
 
+    if (openNowOnly) {
+      searchParams.set("opennow", "true");
+    }
+
     const url = `https://maps.googleapis.com/maps/api/place/nearbysearch/json?${searchParams.toString()}`;
 
     const response = await fetch(url);
@@ -110,7 +207,7 @@ export async function handler(event) {
     if (data.status === "ZERO_RESULTS") {
       const message = keyword
         ? `No "${keyword}" restaurants found nearby. Try another type or leave it on Any.`
-        : "No restaurant found nearby...";
+        : "No matching restaurants found nearby.";
       return {
         statusCode: 200,
         headers: CORS_HEADERS,
@@ -127,21 +224,31 @@ export async function handler(event) {
       };
     }
 
-    if (!data.results || data.results.length === 0) {
+    const operationalPlaces = (data.results || []).filter(
+      (place) =>
+        !place.business_status || place.business_status === "OPERATIONAL",
+    );
+
+    if (operationalPlaces.length === 0) {
       return {
         statusCode: 200,
         headers: CORS_HEADERS,
-        body: JSON.stringify({ message: "No restaurant found nearby..." }),
+        body: JSON.stringify({ message: "No open restaurants found nearby." }),
       };
     }
 
-    const randomPlace =
-      data.results[Math.floor(Math.random() * data.results.length)];
+    const freshPlaces = operationalPlaces.filter(
+      (place) => !place.place_id || !excludedPlaceIds.has(place.place_id),
+    );
+    const candidatePool =
+      freshPlaces.length > 0 ? freshPlaces : operationalPlaces;
+
+    const pickedPlace = pickWeightedPlace(candidatePool, { lat, lng });
 
     return {
       statusCode: 200,
       headers: CORS_HEADERS,
-      body: JSON.stringify(formatPlaceResponse(randomPlace)),
+      body: JSON.stringify(formatPlaceResponse(pickedPlace)),
     };
   } catch (err) {
     console.error(err);

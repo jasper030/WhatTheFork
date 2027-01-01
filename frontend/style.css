@@ -219,6 +219,155 @@ body {
   width: 100%;
 }
 
+/* User Location Marker (matches 3-color minimalist palette) */
+.user-marker {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  transform: translateY(50%);
+}
+
+.user-marker__label {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--color-sumi);
+  color: var(--color-washi);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(35, 35, 32, 0.2);
+}
+
+.user-marker__label::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: var(--color-sumi);
+}
+
+.user-marker__pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgba(184, 74, 57, 0.28);
+  animation: user-marker-pulse 2.2s ease-out infinite;
+}
+
+.user-marker__ring {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(184, 74, 57, 0.16);
+}
+
+.user-marker__dot {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  border: 2.5px solid var(--color-washi);
+  border-radius: 50%;
+  background: var(--color-accent);
+  box-shadow: 0 1px 6px rgba(35, 35, 32, 0.3);
+}
+
+@keyframes user-marker-pulse {
+  0% {
+    transform: scale(0.65);
+    opacity: 0.9;
+  }
+
+  70%,
+  100% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .user-marker__pulse {
+    animation: none;
+    opacity: 0.35;
+  }
+
+  .store-marker {
+    animation: none;
+  }
+}
+
+/* Restaurant Marker (distinct from user marker, same 3-color palette) */
+.store-marker {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: store-marker-drop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.store-marker__label {
+  position: relative;
+  max-width: 160px;
+  margin-bottom: 8px;
+  padding: 3px 10px;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--color-washi);
+  color: var(--color-sumi);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(35, 35, 32, 0.14);
+}
+
+.store-marker__pin {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--color-washi);
+  border-radius: 50% 50% 50% 0;
+  background: var(--color-sumi);
+  box-shadow: 0 2px 8px rgba(35, 35, 32, 0.28);
+  transform: rotate(-45deg);
+}
+
+.store-marker__pin::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  transform: translate(-50%, -50%);
+}
+
+@keyframes store-marker-drop {
+  0% {
+    transform: translateY(-10px);
+    opacity: 0;
+  }
+
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
 #map {
   width: 100%;
   height: 58vh;

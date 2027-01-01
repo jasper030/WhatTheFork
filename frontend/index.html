@@ -1,17 +1,152 @@
-<!DOCTYPE html>
-<html>
-<head>
+<!doctype html>
+<html lang="en">
+  <head>
     <meta charset="utf-8" />
-    <title>Food Picker</title>
-    <meta name="viewport" content="initial-scale=1,maximum-scale=1,user-scalable=no">
-    <link href="style.css" rel="stylesheet">
-</head>
-<body>
-    <h1>🍔 What should I eat?</h1>
-    <div id="map"></div>
-    <div id="button-area">
-        <button id="getFood">Get Food</button>
-    </div>
+    <title>WhatTheFork</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link href="style.css" rel="stylesheet" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="header">
+        <span class="header__mark" aria-hidden="true"></span>
+        <h1 class="header__title">WhatTheFork</h1>
+        <p class="header__subtitle">
+          Pick a mood, or leave today's meal to chance.
+        </p>
+      </header>
+
+      <section class="controls" aria-label="Food preferences">
+        <div
+          id="cuisineChips"
+          class="cuisine-chips"
+          role="group"
+          aria-label="Food type"
+        >
+          <button
+            type="button"
+            class="cuisine-chip cuisine-chip--active"
+            data-keyword=""
+            aria-pressed="true"
+          >
+            Any
+          </button>
+          <button
+            type="button"
+            class="cuisine-chip"
+            data-keyword="Taiwanese"
+            aria-pressed="false"
+          >
+            Taiwanese
+          </button>
+          <button
+            type="button"
+            class="cuisine-chip"
+            data-keyword="Japanese"
+            aria-pressed="false"
+          >
+            Japanese
+          </button>
+          <button
+            type="button"
+            class="cuisine-chip"
+            data-keyword="Ramen"
+            aria-pressed="false"
+          >
+            Ramen
+          </button>
+          <button
+            type="button"
+            class="cuisine-chip"
+            data-keyword="Sushi"
+            aria-pressed="false"
+          >
+            Sushi
+          </button>
+          <button
+            type="button"
+            class="cuisine-chip"
+            data-keyword="Korean"
+            aria-pressed="false"
+          >
+            Korean
+          </button>
+          <button
+            type="button"
+            class="cuisine-chip"
+            data-keyword="Thai"
+            aria-pressed="false"
+          >
+            Thai
+          </button>
+          <button
+            type="button"
+            class="cuisine-chip"
+            data-keyword="Italian"
+            aria-pressed="false"
+          >
+            Italian
+          </button>
+          <button
+            type="button"
+            class="cuisine-chip"
+            data-keyword="Burgers"
+            aria-pressed="false"
+          >
+            Burgers
+          </button>
+          <button
+            type="button"
+            class="cuisine-chip"
+            data-keyword="Cafe"
+            aria-pressed="false"
+          >
+            Café
+          </button>
+          <button
+            type="button"
+            class="cuisine-chip"
+            data-keyword="Vegetarian"
+            aria-pressed="false"
+          >
+            Vegetarian
+          </button>
+        </div>
+
+        <div class="action-row">
+          <input
+            id="keywordInput"
+            class="keyword-input"
+            type="text"
+            maxlength="60"
+            placeholder="Or type a craving…"
+            aria-label="Custom food keyword"
+          />
+          <button
+            id="openNowToggle"
+            class="toggle-chip"
+            type="button"
+            aria-pressed="false"
+          >
+            Open now
+          </button>
+          <button id="getFood" class="primary-button" type="button">
+            Get Food
+          </button>
+        </div>
+
+        <p
+          id="statusMessage"
+          class="status-message"
+          role="status"
+          aria-live="polite"
+        ></p>
+      </section>
+
+      <section class="map-section" aria-label="Nearby restaurants map">
+        <div id="map"></div>
+      </section>
+    </main>
     <script type="module" src="app.js"></script>
-</body>
+  </body>
 </html>

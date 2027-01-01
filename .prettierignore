@@ -1,0 +1,9 @@
+node_modules/
+dist/
+build/
+coverage/
+.netlify/
+.agents/
+.codegraph/
+package-lock.json
+deno.lock

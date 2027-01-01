@@ -9,11 +9,15 @@ const GOOGLE_API_KEY = process.env.GOOGLE_API_KEY;
 
 app.use((req, res, next) => {
   // res.setHeader("Access-Control-Allow-Origin", "http://127.0.0.1:5500");
-  res.setHeader("Access-Control-Allow-Origin", "http://127.0.0.1:5500", "localhost:5500");
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST');
+  res.setHeader(
+    "Access-Control-Allow-Origin",
+    "http://127.0.0.1:5500",
+    "localhost:5500",
+  );
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST");
 
   next();
-})
+});
 
 // Simple endpoint: GET /get_food?lat=...&lng=...
 app.get("/get_food", async (req, res) => {
@@ -35,7 +39,8 @@ app.get("/get_food", async (req, res) => {
     }
 
     // Pick random restaurant
-    const randomPlace = data.results[Math.floor(Math.random() * data.results.length)];
+    const randomPlace =
+      data.results[Math.floor(Math.random() * data.results.length)];
 
     res.json({
       name: randomPlace.name,

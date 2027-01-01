@@ -79,7 +79,7 @@ export async function handler(event) {
   }
 
   try {
-    const { lat, lng } = event.queryStringParameters || {};
+    const { lat, lng, keyword: rawKeyword } = event.queryStringParameters || {};
     if (!lat || !lng) {
       return {
         statusCode: 400,
@@ -88,22 +88,33 @@ export async function handler(event) {
       };
     }
 
+    const keyword =
+      typeof rawKeyword === "string" ? rawKeyword.trim().slice(0, 60) : "";
+
     const searchParams = new URLSearchParams({
       location: `${lat},${lng}`,
       radius: "3000",
       type: "restaurant",
       key: process.env.GOOGLE_PLACE_API_KEY,
     });
+
+    if (keyword) {
+      searchParams.set("keyword", keyword);
+    }
+
     const url = `https://maps.googleapis.com/maps/api/place/nearbysearch/json?${searchParams.toString()}`;
 
     const response = await fetch(url);
     const data = await response.json();
 
     if (data.status === "ZERO_RESULTS") {
+      const message = keyword
+        ? `No "${keyword}" restaurants found nearby. Try another type or leave it on Any.`
+        : "No restaurant found nearby...";
       return {
         statusCode: 200,
         headers: CORS_HEADERS,
-        body: JSON.stringify({ message: "No restaurant found nearby..." }),
+        body: JSON.stringify({ message }),
       };
     }
 

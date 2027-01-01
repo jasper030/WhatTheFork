@@ -81,6 +81,48 @@ function createBadge(text, className) {
   return badge;
 }
 
+function buildUserMarkerContent() {
+  const marker = document.createElement("div");
+  marker.className = "user-marker";
+  marker.setAttribute("aria-label", "Your location");
+
+  const label = document.createElement("span");
+  label.className = "user-marker__label";
+  label.textContent = "You";
+  marker.appendChild(label);
+
+  const pulse = document.createElement("span");
+  pulse.className = "user-marker__pulse";
+  marker.appendChild(pulse);
+
+  const ring = document.createElement("span");
+  ring.className = "user-marker__ring";
+  marker.appendChild(ring);
+
+  const dot = document.createElement("span");
+  dot.className = "user-marker__dot";
+  marker.appendChild(dot);
+
+  return marker;
+}
+
+function buildStoreMarkerContent(name) {
+  const marker = document.createElement("div");
+  marker.className = "store-marker";
+  marker.setAttribute("aria-label", name);
+
+  const label = document.createElement("span");
+  label.className = "store-marker__label";
+  label.textContent = name;
+  marker.appendChild(label);
+
+  const pin = document.createElement("span");
+  pin.className = "store-marker__pin";
+  marker.appendChild(pin);
+
+  return marker;
+}
+
 function isValidPlaceData(data) {
   return (
     data &&
@@ -259,6 +301,7 @@ async function main() {
   new AdvancedMarkerElement({
     map,
     position: currentLocation,
+    content: buildUserMarkerContent(),
     title: "You",
   });
 
@@ -310,6 +353,7 @@ async function main() {
           storeMarker = new AdvancedMarkerElement({
             map,
             position,
+            content: buildStoreMarkerContent(data.name),
             title: data.name,
           });
 

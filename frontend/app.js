@@ -1,6 +1,36 @@
 import { setOptions, importLibrary } from "@googlemaps/js-api-loader";
 
 const PRICE_LABELS = ["Free", "$", "$$", "$$$", "$$$$"];
+const RECENT_PLACES_KEY = "whatthefork:recentPlaceIds";
+const MAX_RECENT_PLACES = 8;
+
+function loadRecentPlaceIds() {
+  try {
+    const raw = window.localStorage.getItem(RECENT_PLACES_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed)
+      ? parsed.filter((id) => typeof id === "string").slice(-MAX_RECENT_PLACES)
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveRecentPlaceId(placeId, recentIds) {
+  if (typeof placeId !== "string" || !placeId) {
+    return recentIds;
+  }
+
+  const next = [...recentIds.filter((id) => id !== placeId), placeId].slice(
+    -MAX_RECENT_PLACES,
+  );
+  try {
+    window.localStorage.setItem(RECENT_PLACES_KEY, JSON.stringify(next));
+  } catch {
+    // Ignore storage errors (e.g., private browsing quota limits).
+  }
+  return next;
+}
 
 function getCurrentLocation() {
   return new Promise((resolve, reject) => {
@@ -187,6 +217,16 @@ async function main() {
   const getFoodButton = document.getElementById("getFood");
   const chipsContainer = document.getElementById("cuisineChips");
   const keywordInput = document.getElementById("keywordInput");
+  const openNowToggle = document.getElementById("openNowToggle");
+
+  let recentPlaceIds = loadRecentPlaceIds();
+  let openNowOnly = false;
+
+  openNowToggle.addEventListener("click", () => {
+    openNowOnly = !openNowOnly;
+    openNowToggle.classList.toggle("toggle-chip--active", openNowOnly);
+    openNowToggle.setAttribute("aria-pressed", String(openNowOnly));
+  });
 
   const setStatus = (message, isError = false) => {
     statusEl.textContent = message;
@@ -237,6 +277,14 @@ async function main() {
       params.set("keyword", keyword);
     }
 
+    if (openNowOnly) {
+      params.set("openNow", "true");
+    }
+
+    if (recentPlaceIds.length > 0) {
+      params.set("exclude", recentPlaceIds.join(","));
+    }
+
     getFoodButton.disabled = true;
     getFoodButton.textContent = "Finding…";
     setStatus("");
@@ -245,6 +293,8 @@ async function main() {
       .then((res) => res.json())
       .then((data) => {
         if (isValidPlaceData(data)) {
+          recentPlaceIds = saveRecentPlaceId(data.placeId, recentPlaceIds);
+
           if (storeInfo !== null) {
             storeInfo.close();
           }

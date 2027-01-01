@@ -1,4 +1,4 @@
-export async function handler(event, context) {
+export async function handler(event) {
     const corsHeaders = {
         "Access-Control-Allow-Origin": "https://whatthefork.netlify.app",
         "Access-Control-Allow-Methods": "GET, OPTIONS",
@@ -16,7 +16,7 @@ export async function handler(event, context) {
 
     if (event.httpMethod === "GET") {
         try {
-        let { lat, lng } = event.queryStringParameters;
+        let { lat, lng } = event.queryStringParameters || {};
         if (!lat || !lng) {
             return {
                 statusCode: 400,
@@ -30,6 +30,13 @@ export async function handler(event, context) {
 
     const response = await fetch(url);
     const data = await response.json();
+        if (data.status === "ZERO_RESULTS") {
+            return {
+                statusCode: 200,
+                headers: corsHeaders,
+                body: JSON.stringify({ message: "No restaurant found nearby..." }),
+            };
+        }
         if (data.status !== "OK") {
           console.error("Places API error:", data.status, data.error_message);
           return {

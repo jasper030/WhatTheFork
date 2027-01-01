@@ -1,131 +1,335 @@
+/* Japanese minimalist 3-color palette */
+:root {
+  --color-washi: #f7f5f0; /* Primary background (warm paper white) */
+  --color-sumi: #232320; /* Primary ink (warm charcoal) */
+  --color-accent: #b84a39; /* Single accent (muted vermilion / hanko) */
+
+  --border-subtle: rgba(35, 35, 32, 0.14);
+  --border-strong: rgba(35, 35, 32, 0.32);
+  --ink-muted: rgba(35, 35, 32, 0.62);
+  --washi-soft: rgba(35, 35, 32, 0.04);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
   padding: 0;
-  background: #f7f7fa;
-  font-family: "Segoe UI", Arial, sans-serif;
+  background: var(--color-washi);
+  color: var(--color-sumi);
+  font-family:
+    "Hiragino Kaku Gothic ProN", "Noto Sans TC", "Helvetica Neue", Arial,
+    sans-serif;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
 }
 
-h1 {
+.page {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 64px 32px 72px;
+}
+
+/* Header */
+.header {
   text-align: center;
-  margin-top: 30px;
-  color: #333;
+  margin-bottom: 44px;
 }
 
-#button-area {
-  text-align: center;
-  margin: 20px 0;
+.header__mark {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-bottom: 18px;
+  border-radius: 50%;
+  background: var(--color-accent);
 }
 
-#getFood {
-  padding: 10px 24px;
-  font-size: 1.1em;
-  background: #ffb347;
-  border: none;
-  border-radius: 8px;
+.header__title {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  color: var(--color-sumi);
+}
+
+.header__subtitle {
+  margin: 10px 0 0;
+  font-size: 0.92rem;
+  font-weight: 300;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+}
+
+/* Controls & Cuisine Selection */
+.controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  margin-bottom: 36px;
+}
+
+.cuisine-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  max-width: 760px;
+}
+
+.cuisine-chip {
+  padding: 7px 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-sumi);
+  font-family: inherit;
+  font-size: 0.84rem;
+  letter-spacing: 0.03em;
   cursor: pointer;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
-  transition: background 0.2s;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease;
 }
 
-#getFood:hover {
-  background: #ff9800;
+.cuisine-chip:hover {
+  border-color: var(--border-strong);
+  background: var(--washi-soft);
+}
+
+.cuisine-chip--active,
+.cuisine-chip--active:hover {
+  border-color: var(--color-sumi);
+  background: var(--color-sumi);
+  color: var(--color-washi);
+}
+
+.action-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  width: 100%;
+  max-width: 460px;
+}
+
+.keyword-input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 4px;
+  border: none;
+  border-bottom: 1px solid var(--border-strong);
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-sumi);
+  font-family: inherit;
+  font-size: 0.92rem;
+  letter-spacing: 0.02em;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.keyword-input::placeholder {
+  color: var(--ink-muted);
+}
+
+.keyword-input:focus {
+  border-bottom-color: var(--color-accent);
+}
+
+.primary-button {
+  flex-shrink: 0;
+  padding: 11px 28px;
+  border: 1px solid var(--color-accent);
+  border-radius: 2px;
+  background: var(--color-accent);
+  color: var(--color-washi);
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition:
+    opacity 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.primary-button:hover:not(:disabled) {
+  background: transparent;
+  color: var(--color-accent);
+}
+
+.primary-button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.status-message {
+  min-height: 1.4em;
+  margin: -10px 0 0;
+  font-size: 0.84rem;
+  letter-spacing: 0.02em;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.status-message--error {
+  color: var(--color-accent);
+}
+
+/* Map Frame */
+.map-section {
+  width: 100%;
 }
 
 #map {
-  width: 70vw;
-  height: 70vh;
-  margin: 0 auto;
-  border: 2px solid #e0e0e0;
-  border-radius: 18px;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.1);
-  background: #fff;
+  width: 100%;
+  height: 58vh;
+  min-height: 360px;
+  max-height: 560px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 2px;
+  background: var(--color-washi);
 }
 
+/* InfoWindow Content (strictly 3-color palette) */
 .store-info {
   min-width: 220px;
   max-width: 280px;
-  color: #222;
-  line-height: 1.4;
+  padding: 4px 2px 2px;
+  color: var(--color-sumi);
+  font-family:
+    "Hiragino Kaku Gothic ProN", "Noto Sans TC", "Helvetica Neue", Arial,
+    sans-serif;
+  line-height: 1.5;
 }
 
 .store-info__title {
   margin: 0 0 8px;
-  font-size: 1.05rem;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--color-sumi);
 }
 
 .store-info__meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  margin-bottom: 8px;
-  font-size: 0.85rem;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 0.82rem;
 }
 
 .store-info__rating {
-  font-weight: 600;
+  font-weight: 500;
+  color: var(--color-sumi);
 }
 
 .store-info__price {
-  color: #555;
-  font-weight: 600;
+  color: var(--ink-muted);
+  font-weight: 500;
 }
 
 .store-info__status {
-  padding: 2px 8px;
+  padding: 1px 8px;
+  border: 1px solid var(--border-subtle);
   border-radius: 999px;
-  font-size: 0.78rem;
-  font-weight: 600;
+  font-size: 0.74rem;
+  letter-spacing: 0.03em;
 }
 
 .store-info__status--open {
-  background: #e6f4ea;
-  color: #137333;
+  border-color: var(--color-accent);
+  color: var(--color-accent);
 }
 
 .store-info__status--closed {
-  background: #fce8e6;
-  color: #c5221f;
+  border-color: var(--border-subtle);
+  color: var(--ink-muted);
 }
 
 .store-info__tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
-  margin-bottom: 8px;
+  gap: 6px;
+  margin-bottom: 10px;
 }
 
 .store-info__tag {
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: #f1f3f4;
-  color: #444;
-  font-size: 0.75rem;
+  padding: 1px 8px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 2px;
+  color: var(--ink-muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
 }
 
 .store-info__text {
   margin: 4px 0;
-  font-size: 0.85rem;
-  color: #444;
+  font-size: 0.82rem;
+  color: var(--color-sumi);
 }
 
 .store-info__distance {
-  color: #666;
+  color: var(--ink-muted);
 }
 
 .store-info__link {
   display: inline-block;
-  margin-top: 10px;
-  padding: 6px 12px;
-  border-radius: 6px;
-  background: #1a73e8;
-  color: #fff;
-  font-size: 0.85rem;
-  font-weight: 600;
+  margin-top: 12px;
+  padding: 7px 14px;
+  border: 1px solid var(--color-sumi);
+  border-radius: 2px;
+  background: var(--color-sumi);
+  color: var(--color-washi);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
   text-decoration: none;
-  transition: background 0.2s;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
 }
 
 .store-info__link:hover {
-  background: #1558b0;
+  background: transparent;
+  color: var(--color-sumi);
+}
+
+@media (max-width: 640px) {
+  .page {
+    padding: 40px 20px 56px;
+  }
+
+  .header {
+    margin-bottom: 32px;
+  }
+
+  .header__title {
+    font-size: 1.6rem;
+  }
+
+  .action-row {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .keyword-input,
+  .primary-button {
+    width: 100%;
+  }
+
+  #map {
+    height: 50vh;
+    min-height: 300px;
+  }
 }

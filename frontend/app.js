@@ -78,8 +78,8 @@ function buildStoreInfoContent(data, userLocation) {
   if (typeof data.rating === "number") {
     const ratingText =
       typeof data.userRatingsTotal === "number" && data.userRatingsTotal > 0
-        ? `⭐ ${data.rating.toFixed(1)} (${data.userRatingsTotal})`
-        : `⭐ ${data.rating.toFixed(1)}`;
+        ? `★ ${data.rating.toFixed(1)} (${data.userRatingsTotal})`
+        : `★ ${data.rating.toFixed(1)}`;
     meta.appendChild(createBadge(ratingText, "store-info__rating"));
   } else {
     meta.appendChild(createBadge("No rating", "store-info__rating"));
@@ -139,7 +139,60 @@ function buildStoreInfoContent(data, userLocation) {
   return container;
 }
 
+function setupCuisineControls(chipsContainer, keywordInput, onSubmit) {
+  let selectedKeyword = "";
+  const chips = Array.from(chipsContainer.querySelectorAll(".cuisine-chip"));
+
+  const setActiveChip = (targetChip) => {
+    chips.forEach((chip) => {
+      const isActive = chip === targetChip;
+      chip.classList.toggle("cuisine-chip--active", isActive);
+      chip.setAttribute("aria-pressed", String(isActive));
+    });
+  };
+
+  chipsContainer.addEventListener("click", (event) => {
+    const chip = event.target.closest(".cuisine-chip");
+    if (!chip) {
+      return;
+    }
+    selectedKeyword = chip.dataset.keyword || "";
+    keywordInput.value = "";
+    setActiveChip(chip);
+  });
+
+  keywordInput.addEventListener("input", () => {
+    const customKeyword = keywordInput.value.trim();
+    if (customKeyword) {
+      selectedKeyword = customKeyword;
+      setActiveChip(null);
+    } else {
+      selectedKeyword = "";
+      setActiveChip(chips[0] || null);
+    }
+  });
+
+  keywordInput.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      onSubmit();
+    }
+  });
+
+  return () => selectedKeyword;
+}
+
 async function main() {
+  const statusEl = document.getElementById("statusMessage");
+  const getFoodButton = document.getElementById("getFood");
+  const chipsContainer = document.getElementById("cuisineChips");
+  const keywordInput = document.getElementById("keywordInput");
+
+  const setStatus = (message, isError = false) => {
+    statusEl.textContent = message;
+    statusEl.classList.toggle("status-message--error", isError);
+  };
+
   const mapKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
   setOptions({ key: mapKey });
 
@@ -150,7 +203,8 @@ async function main() {
   try {
     currentLocation = await getCurrentLocation();
   } catch (err) {
-    alert(`Could not get your location: ${err.message}`);
+    setStatus(`Could not get your location: ${err.message}`, true);
+    getFoodButton.disabled = true;
     return;
   }
 
@@ -171,12 +225,21 @@ async function main() {
   let storeMarker = null;
   let storeInfo = null;
 
-  document.getElementById("getFood").addEventListener("click", () => {
+  const fetchRecommendation = () => {
     const apiUrl = import.meta.env.VITE_API_URL || "/.netlify/functions/";
+    const keyword = getSelectedKeyword().trim();
     const params = new URLSearchParams({
       lat: String(currentLocation.lat),
       lng: String(currentLocation.lng),
     });
+
+    if (keyword) {
+      params.set("keyword", keyword);
+    }
+
+    getFoodButton.disabled = true;
+    getFoodButton.textContent = "Finding…";
+    setStatus("");
 
     fetch(`${apiUrl}get_food?${params.toString()}`)
       .then((res) => res.json())
@@ -216,15 +279,27 @@ async function main() {
           typeof data === "object" &&
           typeof data.message === "string"
         ) {
-          alert(data.message);
+          setStatus(data.message);
         } else {
-          alert("No valid restaurant data found.");
+          setStatus("No valid restaurant data found.", true);
         }
       })
       .catch((error) => {
-        alert(`Error: ${error.message}`);
+        setStatus(`Error: ${error.message}`, true);
+      })
+      .finally(() => {
+        getFoodButton.disabled = false;
+        getFoodButton.textContent = "Get Food";
       });
-  });
+  };
+
+  const getSelectedKeyword = setupCuisineControls(
+    chipsContainer,
+    keywordInput,
+    fetchRecommendation,
+  );
+
+  getFoodButton.addEventListener("click", fetchRecommendation);
 }
 
 main();
